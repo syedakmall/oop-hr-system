@@ -1,0 +1,28 @@
+/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
+/* Public tutorial: one readable column, numbered steps, the AI as the last step. */
+.tutorial { min-height: 100vh; background: var(--color-paper); }
+
+.tut-top {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 760px; margin: 0 auto; padding: var(--space-lg) var(--space-md);
+}
+.tut-wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-accent-deep); }
+.tut-wordmark:hover { text-decoration: none; }
+
+.tut-body { max-width: 760px; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-3xl); }
+.tut-body h1 { font-size: var(--text-3xl); text-wrap: balance; }
+.tut-lead { margin-top: var(--space-sm); color: var(--color-ink-2); max-width: 60ch; }
+
+.tut-steps { list-style: none; margin: var(--space-2xl) 0 0; padding: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.tut-steps > li { display: flex; gap: var(--space-md); padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.tut-num {
+  flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-deep);
+  font-weight: 600; font-size: var(--text-sm); font-variant-numeric: tabular-nums;
+}
+
+.tut-steps h2 { font-size: var(--text-lg); }
+.tut-points { margin: var(--space-xs) 0 0; padding-left: var(--space-md); display: flex; flex-direction: column; gap: var(--space-2xs); color: var(--color-ink-2); }
+.tut-points li::marker { color: var(--color-accent); }
+
+.tut-cta { margin-top: var(--space-2xl); }

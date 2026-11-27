@@ -1,0 +1,20 @@
+/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
+/* Progress: one filter row on top, then figures, two charts, and the tables they summarise. */
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-xl); }
+
+
+.stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats--3 .stat:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+.stats--3 .stat:nth-child(n + 4) { border-top: var(--rule-hair) solid var(--color-rule); }
+@media (max-width: 52rem) {
+  .stats--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats--3 .stat:nth-child(3n + 1) { padding-left: var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
+  .stats--3 .stat:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+  .stats--3 .stat:nth-child(n + 3) { border-top: var(--rule-hair) solid var(--color-rule); }
+}
+
+
+.sort-row { display: flex; align-items: center; gap: var(--space-xs); justify-content: flex-end; margin: var(--space-xs) 0; }
+.select--sm { height: 32px; width: auto; font-size: var(--text-sm); }
+.stat-sub { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-3xs); }
+.stats--3 .stat-label { white-space: normal; }

@@ -1,0 +1,23 @@
+/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
+/* Sign-in: one quiet card, centred on the page. */
+.login {
+  min-height: 100vh; display: grid; place-items: center;
+  padding: var(--space-xl) var(--space-md); background: var(--color-paper);
+}
+
+.login-card {
+  width: 100%; max-width: 400px; padding: var(--space-2xl) var(--space-xl);
+  background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-panel);
+}
+.login-wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-accent-deep); }
+.login-card h1 { margin-top: var(--space-xl); font-size: var(--text-2xl); }
+.login-card > p { margin-top: var(--space-2xs); font-size: var(--text-sm); }
+.login-form { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-xl); }
+.login-form .btn { margin-top: var(--space-xs); }
+.login-hint { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
+.login-hint--link { margin-top: var(--space-xs); }
+
+@media (max-width: 30rem) {
+  .login-card { padding: var(--space-xl) var(--space-lg); }
+}
