@@ -1,0 +1,27 @@
+/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
+/* Hallmark · waive 26b · no form control and no aria-disabled on the dashboard meters · the department bars and type split are read-only figures */
+/* Dashboard: the promotion queue leads; departments read as plain meters beside it. */
+.meters { display: flex; flex-direction: column; gap: var(--space-md); padding-top: var(--space-md); }
+.meter-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 48px; align-items: center; gap: var(--space-sm); }
+.meter-label { font-size: var(--text-sm); color: var(--color-ink-2); }
+.meter-value { text-align: right; font-weight: 500; font-size: var(--text-sm); }
+
+.type-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-lg) 0 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.type-split > div { padding-top: var(--space-sm); }
+.type-split > div + div { padding-left: var(--space-sm); border-left: var(--rule-hair) solid var(--color-rule); }
+.type-split dt { font-size: var(--text-sm); color: var(--color-muted); }
+.type-split dd { margin: var(--space-3xs) 0 0; font-size: var(--text-xl); font-weight: 500; }
+
+.readiness-num { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-accent-deep); }
+/* readiness: a 0-100 bar with the number beside it */
+.readiness-bar { display: flex; align-items: center; gap: var(--space-xs); min-width: 96px; }
+.readiness-bar .meter { flex: 1 1 auto; min-width: 48px; }
+.readiness-bar .readiness-num { width: 3ch; text-align: right; }
+/* phones: the grade moves under the department so the readiness bar stays on screen */
+.show-narrow { display: none; }
+@media (max-width: 40rem) {
+  .hide-narrow { display: none; }
+  .who-meta .show-narrow { display: inline; }
+  .readiness-bar { min-width: 76px; }
+  .readiness-bar .meter { min-width: 32px; }
+}

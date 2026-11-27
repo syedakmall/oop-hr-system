@@ -1,0 +1,44 @@
+# ---- Secrets ----
+# Groq API key lives here; copy backend/config.example.txt to create it
+backend/config.txt
+.env
+.env.*
+!.env.example
+
+# ---- Runtime data ----
+# Created on first run from the built-in sample data (delete it to reset)
+backend/data/
+/data/
+
+# ---- Java / NetBeans / Ant ----
+backend/build/
+backend/dist/
+backend/nbproject/private/
+*.class
+hs_err_pid*
+
+# ---- Node / Vite ----
+node_modules/
+frontend/dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# ---- Editors and IDEs ----
+.idea/
+*.iml
+out/
+.vscode/
+*.swp
+*.swo
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Local tool folders ----
+.hallmark/
