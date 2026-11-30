@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { api } from '../api';
 import { Modal } from '../components/ui';
+import SalaryInput from '../components/SalaryInput';
 import { useToast } from '../components/Toast';
 import { DEPARTMENTS, TYPES, formatRM } from '../utils';
 
@@ -18,11 +19,8 @@ function extraValue(emp) {
   return emp.university || '';
 }
 
-/**
- * Add / edit employee modal. When `employee` is given we are editing:
- * ID, type, grade and join date are locked (grade only changes through promotion).
- */
-export default function EmployeeForm({ employee, grades, onClose, onSaved }) {
+// Add / edit employee. When editing, ID, type, grade and join date are locked.
+export default function EmployeeForm({ employee, salaryRanges, onClose, onSaved }) {
   const toast = useToast();
   const editing = Boolean(employee);
   const [saving, setSaving] = useState(false);
@@ -41,9 +39,8 @@ export default function EmployeeForm({ employee, grades, onClose, onSaved }) {
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const isIntern = form.type === 'INTERN';
+  const { grades, minStipend, maxStipend } = salaryRanges;
   const band = grades.find((g) => g.level === Number(form.grade));
-  const salary = Number(form.salary);
-  const outOfBand = !isIntern && band && form.salary !== '' && (salary < band.minSalary || salary > band.maxSalary);
 
   async function submit(e) {
     e.preventDefault();
@@ -131,10 +128,11 @@ export default function EmployeeForm({ employee, grades, onClose, onSaved }) {
 
         <div className="field">
           <label htmlFor="f-salary">{isIntern ? 'Monthly stipend (RM)' : form.type === 'CONTRACT' ? 'Monthly rate (RM)' : 'Base salary (RM)'}</label>
-          <input id="f-salary" name="salary" type="number" min="0" step="50" className="input" value={form.salary}
-            onChange={set('salary')} required />
-          <span className={`hint ${outOfBand ? 'hint--alert' : ''}`}>
-            {isIntern ? 'Stipend range RM 500 to RM 3,000'
+          <SalaryInput id="f-salary" name="salary" value={form.salary} aria-describedby="f-band"
+            min={isIntern ? minStipend : band?.minSalary} max={isIntern ? maxStipend : band?.maxSalary}
+            onChange={(salary) => setForm((f) => ({ ...f, salary }))} required />
+          <span id="f-band" className="hint">
+            {isIntern ? `Stipend range ${formatRM(minStipend)} to ${formatRM(maxStipend)}`
               : band ? `${band.code} band: ${formatRM(band.minSalary)} to ${formatRM(band.maxSalary)}` : ''}
           </span>
         </div>

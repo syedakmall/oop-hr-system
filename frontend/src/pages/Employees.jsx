@@ -10,10 +10,10 @@ const DEFAULT_FILTERS = { q: '', department: '', type: '', grade: '', status: 'a
 
 export default function Employees() {
   const navigate = useNavigate();
-  const { data, loading, error, reload } = useApi(() => Promise.all([api.employees(), api.grades()]), []);
+  const { data, loading, error, reload } = useApi(() => Promise.all([api.employeeDirectory(), api.salaryRanges()]), []);
   const [showForm, setShowForm] = useState(false);
 
-  // Filters live in the URL, so a filtered list can be bookmarked or shared
+  // filters live in the URL
   const [params, setParams] = useSearchParams();
   const filters = Object.fromEntries(Object.keys(DEFAULT_FILTERS).map((k) => [k, params.get(k) ?? DEFAULT_FILTERS[k]]));
   const set = (key) => (e) => {
@@ -23,11 +23,12 @@ export default function Employees() {
     setParams(next, { replace: true });
   };
 
-  const [employees, grades] = data || [[], []];
+  const [directory, salaryRanges] = data || [];
+  const employees = directory?.employees;
 
   const filtered = useMemo(() => {
     const s = filters.q.trim().toLowerCase();
-    return employees.filter((e) =>
+    return (employees ?? []).filter((e) =>
       (!s || e.name.toLowerCase().includes(s) || e.id.toLowerCase().includes(s) || e.position.toLowerCase().includes(s)) &&
       (!filters.department || e.department === filters.department) &&
       (!filters.type || e.type === filters.type) &&
@@ -43,7 +44,7 @@ export default function Employees() {
       <header className="page-head">
         <div>
           <h1>Employees</h1>
-          <p>{employees.filter((e) => e.active).length} active of {employees.length} total</p>
+          <p>{directory?.active ?? '-'} active of {directory?.total ?? '-'} total</p>
         </div>
         <button type="button" className="btn btn--primary" onClick={() => setShowForm(true)} disabled={!data}>
           <Plus size={16} aria-hidden="true" /> Add employee
@@ -108,7 +109,7 @@ export default function Employees() {
                     <td><TypeTag employee={e} /></td>
                     <td><span className="mono">{e.gradeCode}</span></td>
                     <td className="num">{formatRM(e.monthlyPay)}</td>
-                    <td className="num"><ScorePill score={e.latestScore} /></td>
+                    <td className="num"><ScorePill score={e.latestScore} meets={e.latestMeetsTarget} /></td>
                     <td><StatusTag active={e.active} /></td>
                   </tr>
                 ))}
@@ -119,7 +120,7 @@ export default function Employees() {
 
       {showForm && (
         <EmployeeForm
-          grades={grades}
+          salaryRanges={salaryRanges}
           onClose={() => setShowForm(false)}
           onSaved={(saved) => {
             setShowForm(false);
