@@ -1,5 +1,5 @@
 # ---- Secrets ----
-# Groq API key lives here; copy backend/config.example.txt to create it
+# ILMU API key lives here; copy backend/config.example.txt to create it
 backend/config.txt
 .env
 .env.*
@@ -42,3 +42,7 @@ Thumbs.db
 
 # ---- Local tool folders ----
 .hallmark/
+/Viva2/nbproject/private/
+
+# ---- Notes for AI coding agents (kept local) ----
+AGENTS.md
