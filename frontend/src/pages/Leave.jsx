@@ -4,7 +4,7 @@ import { CalendarDays, Info, Loader2 } from 'lucide-react';
 import { api } from '../api';
 import { EmptyState, ErrorState, LeaveTag, Loading, useApi } from '../components/ui';
 import { useToast } from '../components/Toast';
-import { formatDate, workingDays } from '../utils';
+import { formatDate } from '../utils';
 
 const today = new Date().toISOString().slice(0, 10);
 const LEAVE_TYPES = ['Annual', 'Medical', 'Emergency'];
@@ -29,12 +29,11 @@ export default function Leave() {
     setParams(next, { replace: true });
   }
 
-  // Live balance preview (the backend does the real check and throws if it's not allowed)
-  const employee = byId[form.employeeId];
-  const balance = employee?.leaveBalance;
-  const requested = workingDays(form.startDate, form.endDate);
-  const sameYear = balance && Number(form.startDate.slice(0, 4)) === balance.year;
-  const remainingAfter = balance && form.type === 'Annual' && sameYear ? balance.remaining - requested : null;
+  const { employeeId, type, startDate, endDate } = form;
+  const balance = byId[employeeId]?.leaveBalance;
+  const preview = useApi(() => api.previewLeave({ employeeId, type, startDate, endDate }),
+    [employeeId, type, startDate, endDate]);
+  const draft = preview.loading ? null : preview.data;
 
   async function submit(e) {
     e.preventDefault();
@@ -49,8 +48,9 @@ export default function Leave() {
       toast.success('Leave recorded', `${byId[saved.employeeId]?.name}, ${saved.type}, ${saved.days} day(s)`);
       setForm((f) => ({ ...f, reason: '' }));
       reload();
+      preview.reload();
     } catch (err) {
-      toast.error(err); // InsufficientLeaveBalanceException, overlap, end before start …
+      toast.error(err); // e.g. InsufficientLeaveBalanceException
     } finally {
       setSaving(false);
     }
@@ -63,7 +63,7 @@ export default function Leave() {
       <header className="page-head">
         <div>
           <h1>Leave</h1>
-          <p>Annual leave is limited by each employee’s yearly entitlement: 16, 12 or 8 days by type.</p>
+          <p>Annual leave is limited by each employee's yearly entitlement: 16, 12 or 8 days by type.</p>
         </div>
       </header>
 
@@ -118,18 +118,21 @@ export default function Leave() {
                 </div>
               </div>
 
-              <div className="tally">
+              <div className="tally" aria-live="polite" aria-busy={preview.loading}>
                 <span>This request</span>
-                <b className="num">{requested} working day(s)</b>
+                <b className="num">{draft ? `${draft.workingDays} working day(s)` : preview.loading ? 'Calculating...' : 'Preview unavailable'}</b>
               </div>
-              {remainingAfter !== null && remainingAfter < 0 && (
+              {preview.error && <div className="small muted" role="status">{preview.error.message}{' '}
+                <button type="button" className="btn btn--quiet btn--sm" onClick={preview.reload}>Retry</button>
+              </div>}
+              {draft?.warning && (
                 <div className="note note--quiet" role="status">
                   <Info size={16} aria-hidden="true" />
-                  <span>Only {balance.remaining} annual day(s) left. The system will reject this request.</span>
+                  <span>{draft.warning}</span>
                 </div>
               )}
-              {remainingAfter !== null && remainingAfter >= 0 && (
-                <p className="small muted">{remainingAfter} annual day(s) will remain after this request.</p>
+              {draft?.remainingAfter != null && !draft.insufficientBalance && (
+                <p className="small muted">{draft.remainingAfter} annual day(s) will remain after this request.</p>
               )}
 
               <div className="field">
