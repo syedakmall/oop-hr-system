@@ -1,4 +1,5 @@
 # Copy this file to config.txt and fill in your key (config.txt is git-ignored).
-GROQ_API_KEY=your-groq-api-key-here
-# Optional: defaults to openai/gpt-oss-120b
-GROQ_MODEL=openai/gpt-oss-20b
+# Get a key at https://console.ilmu.ai
+ILMU_API_KEY=your-ilmu-api-key-here
+# Optional: defaults to ilmu-glm-5.3-flash (ilmu-mini-v3.3 is faster)
+ILMU_MODEL=ilmu-glm-5.3-flash
