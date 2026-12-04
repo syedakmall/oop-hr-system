@@ -1,0 +1,7 @@
+/* Password fields and the HR account access card */
+.account-fields { display: grid; gap: var(--space-md); border: 0; margin: 0; padding: 0; min-width: 0; }
+.employee-page .password-panel { width: 100%; max-width: 32rem; }
+.password-panel form { margin-top: var(--space-lg); }
+.password-panel .btn--primary { justify-self: start; }
+.account-access .card-body > button, .account-access .card-body > p { margin-top: var(--space-sm); }
+.issued-code { margin: var(--space-md) 0; font-size: var(--text-xl); color: var(--color-accent-deep); }

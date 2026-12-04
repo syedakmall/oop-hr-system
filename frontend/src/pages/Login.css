@@ -1,22 +1,35 @@
-/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
-/* Sign-in: one quiet card, centred on the page. */
+/* Sign-in and activation pages */
 .login {
-  min-height: 100vh; display: grid; place-items: center;
-  padding: var(--space-xl) var(--space-md); background: var(--color-paper);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-lg); padding: var(--space-xl) var(--space-md); background: #F4F6F8;
 }
 
+.login-logo { display: inline-flex; align-items: center; gap: var(--space-xs); font-weight: 600; font-size: var(--text-lg); color: var(--color-accent-deep); }
+
 .login-card {
-  width: 100%; max-width: 400px; padding: var(--space-2xl) var(--space-xl);
-  background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card); box-shadow: var(--shadow-panel);
+  width: 100%; max-width: 420px; padding: var(--space-2xl) var(--space-xl);
+  background: #FFFFFF; border: var(--rule-hair) solid #E3E8ED; border-radius: var(--radius-card, 16px);
+  box-shadow: 0 1px 2px rgba(27, 38, 44, 0.04), 0 12px 32px -16px rgba(27, 38, 44, 0.12);
 }
-.login-wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-accent-deep); }
-.login-card h1 { margin-top: var(--space-xl); font-size: var(--text-2xl); }
-.login-card > p { margin-top: var(--space-2xs); font-size: var(--text-sm); }
+.login-card h1 { font-size: var(--text-2xl); }
+.login-card > p.muted { margin-top: var(--space-2xs); max-width: none; font-size: var(--text-sm); }
+.login-note { margin-top: var(--space-md); }
 .login-form { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-xl); }
-.login-form .btn { margin-top: var(--space-xs); }
-.login-hint { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
-.login-hint--link { margin-top: var(--space-xs); }
+.login-submit { margin-top: var(--space-xs); }
+
+/* activate account and tutorial links, under a thin line */
+.login-links {
+  display: grid; gap: var(--space-sm); justify-items: center; text-align: center;
+  margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule-hair) solid #E3E8ED;
+  font-size: var(--text-sm); color: var(--color-muted);
+}
+.login-links a { font-weight: 600; }
+.login-tutorial { display: inline-flex; align-items: center; gap: var(--space-2xs); font-weight: 500; }
+
+/* the activation page's "Back to activation details" button */
+.login-back { margin-top: var(--space-xs); }
+
+.login-foot { font-size: var(--text-sm); color: var(--color-muted); }
 
 @media (max-width: 30rem) {
   .login-card { padding: var(--space-xl) var(--space-lg); }

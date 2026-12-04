@@ -1,32 +1,27 @@
 import { useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Loader2, Lock, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Loader2, Lock, User } from 'lucide-react';
 import { api } from '../api';
+import Mark from '../components/Mark';
 import './Login.css';
 
-export default function Login() {
-  const navigate = useNavigate();
+// Sign-in for HR and employees
+export default function Login({ onLogin, expired, notice }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const userRef = useRef(null);
 
-  if (sessionStorage.getItem('hr_logged_in') === 'true') {
-    return <Navigate to="/" replace />;
-  }
-
   async function submit(e) {
     e.preventDefault();
-    setError('');
+    setError(null);
     setLoading(true);
     try {
       const result = await api.login(username, password);
-      sessionStorage.setItem('hr_logged_in', 'true');
-      sessionStorage.setItem('hr_user', result.username);
-      navigate('/', { replace: true });
+      onLogin(result);
     } catch (err) {
-      setError(err.message); // e.g. InvalidLoginException: "Incorrect username or password."
+      setError(err);
       userRef.current?.focus();
     } finally {
       setLoading(false);
@@ -35,10 +30,14 @@ export default function Login() {
 
   return (
     <main className="login">
+      <div className="login-logo"><Mark /> OOP HR</div>
+
       <section className="login-card" aria-labelledby="login-h">
-        <div className="login-wordmark">OOP HR</div>
-        <h1 id="login-h">Sign in</h1>
-        <p className="muted">Manage employees, reviews, leave and promotions.</p>
+        <h1 id="login-h">Welcome back</h1>
+        <p className="muted">Sign in to your employee portal or HR workspace.</p>
+
+        {expired && <p role="status" className="note note--quiet login-note">Your session ended. Sign in again to continue.</p>}
+        {notice && <p role="status" className="note note--quiet login-note">{notice}</p>}
 
         <form onSubmit={submit} className="login-form" noValidate>
           <div className="field">
@@ -60,16 +59,29 @@ export default function Login() {
             </div>
           </div>
 
-          {error && <div className="note note--quiet" id="login-error" role="alert">{error}</div>}
+          {error && (
+            <div className="note note--quiet" id="login-error" role="alert">
+              <div>
+                {error.message}
+                {error.errorName === 'InvalidLoginException' && (
+                  <p className="muted">Forgot your password? Contact HR to request a reset.</p>
+                )}
+              </div>
+            </div>
+          )}
 
-          <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
+          <button type="submit" className="btn btn--primary btn--block login-submit" disabled={loading}>
             {loading && <Loader2 size={16} className="spin" aria-hidden="true" />} Sign in
           </button>
         </form>
 
-        <p className="login-hint">Demo account: <span className="mono">admin</span> / <span className="mono">admin123</span></p>
-        <p className="login-hint login-hint--link"><Link to="/tutorial">New here? Read the quick tutorial</Link></p>
+        <div className="login-links">
+          <p>First time signing in as an employee? <Link to="/activate">Activate your account</Link></p>
+          <Link to="/tutorial" className="login-tutorial">New here? Read the quick tutorial <ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
       </section>
+
+      <p className="login-foot">FOP project · Universiti Malaya</p>
     </main>
   );
 }
