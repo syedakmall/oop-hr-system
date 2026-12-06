@@ -1,17 +1,17 @@
-/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
-/* Charts: thin marks, hairline grid, text in ink tokens (never the series colour). */
+/* Charts */
 .chart { display: flex; flex-direction: column; gap: var(--space-sm); }
 .chart-box { position: relative; width: 100%; }
 .chart-box svg { display: block; overflow: visible; }
 .chart-box svg:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-input); }
 
-.chart .grid { stroke: var(--color-rule); stroke-width: 1; }
+.chart .grid { stroke: transparent; }
+.chart .area { pointer-events: none; }
 .chart .tick { fill: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.chart .end-label { fill: var(--color-ink); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
-.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .end-label { fill: var(--color-ink-2); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { stroke: var(--color-surface); stroke-width: 2; }
 .chart .dot--on { r: 5; }
-.chart .crosshair { stroke: var(--color-ink-2); stroke-width: 1; }
+.chart .crosshair { stroke: var(--color-field); stroke-width: 1; stroke-dasharray: 4 4; }
 .chart .col .hit { fill: transparent; cursor: default; }
 .chart .col--on path, .chart .col--on rect:not(.hit) { filter: brightness(1.12); }
 
@@ -23,15 +23,14 @@
 
 .chart-tip {
   position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; z-index: 2;
-  width: max-content; max-width: 280px; padding: var(--space-xs) var(--space-sm);
-  background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-input); box-shadow: var(--shadow-panel); font-size: var(--text-sm);
+  width: max-content; max-width: 280px; padding: var(--space-sm) var(--space-md);
+  background: var(--color-ink); color: #FFFFFF; border-radius: 14px; font-size: var(--text-sm);
 }
-.chart-tip-title { color: var(--color-muted); font-size: var(--text-xs); margin-bottom: var(--space-2xs); }
-.chart-tip-row { display: flex; align-items: center; gap: var(--space-xs); white-space: nowrap; }
-.chart-tip-row strong { color: var(--color-ink); font-variant-numeric: tabular-nums; }
-.chart-tip-row span:last-child { color: var(--color-muted); }
-.tip-key { width: 12px; height: 2px; border-radius: 2px; flex-shrink: 0; }
+.chart-tip-title { color: #FFFFFF; font-weight: 500; margin-bottom: var(--space-xs); }
+.chart-tip-row { display: flex; align-items: center; gap: var(--space-sm); white-space: nowrap; line-height: 1.8; }
+.chart-tip-row strong { order: 3; margin-left: auto; padding-left: var(--space-md); color: #FFFFFF; font-weight: 500; font-variant-numeric: tabular-nums; }
+.chart-tip-row span:last-child { color: #B9BBC3; }
+.tip-key { width: 2px; height: 16px; border-radius: 2px; flex-shrink: 0; }
 
 .chart-table summary { cursor: pointer; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; min-height: 32px; display: flex; align-items: center; }
 .chart-table summary:hover { color: var(--color-ink); }

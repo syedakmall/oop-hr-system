@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CircleCheck, CircleMinus, History, Info, Loader2, Scale, ShieldCheck, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Award, CircleCheck, CircleMinus, History, Info, Loader2, Scale, TrendingUp, X } from 'lucide-react';
 import { api } from '../api';
 import { DeptLabel, EmptyState, ErrorState, Loading, Modal, ScoreRing, TypeTag, Who, useApi } from '../components/ui';
 import { useToast } from '../components/Toast';
-import { formatDate, formatRM, initials } from '../utils';
+import { AIError, AIPrivacyNote, SentData } from '../components/AI';
+import SalaryInput from '../components/SalaryInput';
+import { formatDate, formatRM, initials, rowLink } from '../utils';
 import './Promotions.css';
 
 const TABS = [
+  { key: 'ready', label: 'Ready for promotion', icon: Award },
   { key: 'assess', label: 'Assess employee', icon: TrendingUp },
   { key: 'compare', label: 'Compare candidates', icon: Scale },
   { key: 'history', label: 'History', icon: History },
@@ -15,13 +18,24 @@ const TABS = [
 
 export default function Promotions() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') || 'assess';
+  // ?employee=E001 opens the assess tab
+  const tab = params.get('tab') || (params.get('employee') ? 'assess' : 'ready');
   const employeesApi = useApi(() => api.employees(), []);
 
   function changeTab(key) {
     const next = new URLSearchParams(params);
     next.set('tab', key);
     setParams(next, { replace: true });
+  }
+
+  function panel() {
+    if (employeesApi.loading && !employeesApi.data) return <Loading rows={6} />;
+    if (employeesApi.error) return <ErrorState error={employeesApi.error} onRetry={employeesApi.reload} />;
+    const active = employeesApi.data.filter((e) => e.active);
+    if (tab === 'ready') return <ReadyTab />;
+    if (tab === 'compare') return <CompareTab employees={active} />;
+    if (tab === 'history') return <HistoryTab />;
+    return <AssessTab employees={active} onChanged={employeesApi.reload} />;
   }
 
   return (
@@ -41,20 +55,58 @@ export default function Promotions() {
         ))}
       </div>
 
-      <div role="tabpanel">
-        {employeesApi.loading && !employeesApi.data ? <Loading rows={6} /> :
-          employeesApi.error ? <ErrorState error={employeesApi.error} onRetry={employeesApi.reload} /> :
-            tab === 'compare' ? <CompareTab employees={employeesApi.data.filter((e) => e.active)} /> :
-              tab === 'history' ? <HistoryTab /> :
-                <AssessTab employees={employeesApi.data.filter((e) => e.active)} onChanged={employeesApi.reload} />}
-      </div>
+      <div role="tabpanel">{panel()}</div>
     </div>
   );
 }
 
-/* ======================================================================
-   Assess tab
-   ====================================================================== */
+// ---- Ready tab: everyone who passes every promotion rule today ----
+
+function ReadyTab() {
+  const navigate = useNavigate();
+  const { data, loading, error, reload } = useApi(() => api.dashboard(), []);
+  if (loading && !data) return <Loading rows={6} label="Finding who is ready" />;
+  if (error) return <ErrorState error={error} onRetry={reload} />;
+  const ready = data.eligibleEmployees;
+
+  return (
+    <section aria-labelledby="ready-h">
+      <div className="section-head">
+        <h2 id="ready-h">Ready for promotion</h2>
+        <p>{ready.length} {ready.length === 1 ? 'person passes' : 'people pass'} every rule today. Open one to assess and promote.</p>
+      </div>
+      {ready.length === 0 ? (
+        <EmptyState icon={Award} title="Nobody is eligible right now"
+          message="Employees appear here once they pass every promotion rule." />
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr><th>Employee</th><th>Type</th><th className="hide-narrow">Grade</th><th>Readiness</th></tr>
+            </thead>
+            <tbody>
+              {ready.map((e) => (
+                <tr key={e.id} {...rowLink(navigate, `/promotions?tab=assess&employee=${e.id}`)}>
+                  <td><Who name={e.name} meta={[<DeptLabel key="dept" department={e.department} />, <span key="grade" className="mono show-narrow">{e.gradeCode}</span>]} /></td>
+                  <td><TypeTag employee={e} /></td>
+                  <td className="hide-narrow"><span className="mono">{e.gradeCode}</span></td>
+                  <td>
+                    <div className="readiness-bar" title={`Readiness ${e.readinessScore} out of 100`}>
+                      <div className="meter" aria-hidden="true"><span style={{ '--v': e.readinessScore / 100 }} /></div>
+                      <span className="readiness-num">{e.readinessScore}<span className="visually-hidden"> out of 100</span></span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ---- Assess tab ----
 
 function AssessTab({ employees, onChanged }) {
   const [params, setParams] = useSearchParams();
@@ -107,14 +159,13 @@ function AssessmentView({ a, onPromoted }) {
   );
 }
 
-/** The signature: the rule checklist set as a pharmacy label, stamped with the verdict. */
+// Rule checklist with an Eligible / Not eligible stamp
 function Slip({ a }) {
   const e = a.employee;
   const conversion = a.promotionType === 'Conversion to full-time';
   const target = a.targetGrade
     ? conversion ? 'for conversion to full-time G1' : `for promotion to ${a.targetGrade.code}`
     : 'already at the top grade';
-  const stampDate = new Date().toISOString().slice(0, 10);
 
   return (
     <article className="panel slip" aria-labelledby="slip-name">
@@ -131,7 +182,7 @@ function Slip({ a }) {
         </div>
         <div className={`stamp ${a.eligible ? '' : 'stamp--off'}`} role="status">
           <span className="stamp-word">{a.eligible ? 'Eligible' : 'Not eligible'}</span>
-          <span className="stamp-meta">{stampDate}</span>
+          <span className="stamp-meta">{a.checkedOn}</span>
         </div>
       </div>
 
@@ -162,7 +213,7 @@ function ReadinessSection({ readiness }) {
     <section aria-labelledby="ready-h">
       <div className="section-head">
         <h2 id="ready-h">Readiness score</h2>
-        <span className={`tag ${readiness.total >= 75 ? 'tag--active' : ''}`}>{readiness.band}</span>
+        <span className={`tag ${readiness.band === 'Strong' ? 'tag--active' : ''}`}>{readiness.band}</span>
       </div>
       <p className="small muted" style={{ paddingTop: 'var(--space-xs)' }}>Rule-based, calculated by the system from reviews, trend, tenure and attendance.</p>
       <div className="readiness">
@@ -185,16 +236,18 @@ function ReadinessSection({ readiness }) {
 }
 
 function AIReportCard({ employeeId }) {
-  const toast = useToast();
   const [report, setReport] = useState(null);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   async function generate() {
     setLoading(true);
+    setError(null);
     try {
       setReport(await api.aiReport(employeeId));
     } catch (err) {
-      toast.error(err);
+      setReport(null);
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -205,19 +258,18 @@ function AIReportCard({ employeeId }) {
       <div className="panel-head">
         <div>
           <h2 id="ai-h">AI promotion report</h2>
-          <p>A second opinion from GPT-OSS on anonymised data</p>
+          <p>A second opinion from ILMU on anonymised data</p>
         </div>
         <button type="button" className="btn btn--sm" onClick={generate} disabled={loading}>
-          {loading ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
+          {loading && <Loader2 size={15} className="spin" aria-hidden="true" />}
           {report ? 'Regenerate' : 'Generate AI report'}
         </button>
       </div>
       <div className="panel-body">
-        {loading ? <Loading rows={3} label="Asking the AI, up to 15 seconds" /> : !report ? (
-          <p className="ai-empty">
-            <ShieldCheck size={18} aria-hidden="true" />
-            <span>Only performance data is sent, never names, gender, age or race. The AI recommends; you decide.</span>
-          </p>
+        {loading ? <Loading rows={3} label="Asking the AI, up to 15 seconds" /> : error ? <AIError error={error} /> : !report ? (
+          <AIPrivacyNote>
+            Only performance data is sent, never names, gender, age or race. The AI recommends; you decide.
+          </AIPrivacyNote>
         ) : <AIReport report={report} />}
       </div>
     </section>
@@ -227,48 +279,25 @@ function AIReportCard({ employeeId }) {
 function AIReport({ report }) {
   return (
     <div className="stack" style={{ gap: 'var(--space-md)' }}>
-      <SourceNote source={report.source} message={report.message} detail={report.aiError} />
+      <div className="row">
+        <span className="muted">Recommendation</span>
+        <span className={`tag ${report.recommendation === 'Ready' ? 'tag--active' : report.recommendation === 'Not Yet' ? 'tag--off' : ''}`}>
+          {report.recommendation}
+        </span>
+      </div>
+      <div className="two-lists">
+        <div>
+          <h3 className="list-title">Strengths</h3>
+          <ul className="points">{report.strengths.map((s) => <li key={s}>{s}</li>)}</ul>
+        </div>
+        <div>
+          <h3 className="list-title">Development areas</h3>
+          <ul className="points">{report.developmentAreas.map((s) => <li key={s}>{s}</li>)}</ul>
+        </div>
+      </div>
+      <p className="justification">{report.justification}</p>
 
-      {report.source === 'ai-raw' ? (
-        <pre className="raw-text">{report.rawText}</pre>
-      ) : (
-        <>
-          <div className="row">
-            <span className="muted">Recommendation</span>
-            <span className={`tag ${report.recommendation === 'Ready' ? 'tag--active' : report.recommendation === 'Not Yet' ? 'tag--off' : ''}`}>
-              {report.recommendation}
-            </span>
-          </div>
-          <div className="two-lists">
-            <div>
-              <h3 className="list-title">Strengths</h3>
-              <ul className="points">{report.strengths.map((s) => <li key={s}>{s}</li>)}</ul>
-            </div>
-            <div>
-              <h3 className="list-title">Development areas</h3>
-              <ul className="points">{report.developmentAreas.map((s) => <li key={s}>{s}</li>)}</ul>
-            </div>
-          </div>
-          <p className="justification">{report.justification}</p>
-        </>
-      )}
-
-      <details className="sent-data">
-        <summary>Data sent to the AI, anonymised</summary>
-        <pre>{report.anonymisedProfile || report.anonymisedProfiles}</pre>
-      </details>
-    </div>
-  );
-}
-
-function SourceNote({ source, message, detail }) {
-  if (source === 'ai') {
-    return <div className="note"><Sparkles size={16} aria-hidden="true" /><span>{message}</span></div>;
-  }
-  return (
-    <div className="note note--quiet">
-      <Info size={16} aria-hidden="true" />
-      <span><b>{message}</b>{detail ? ` (${detail})` : ''}</span>
+      <SentData>{report.anonymisedProfile}</SentData>
     </div>
   );
 }
@@ -281,7 +310,6 @@ function PromoteCard({ a, onPromoted }) {
   const [saving, setSaving] = useState(false);
   const target = a.targetGrade;
   const value = Number(salary);
-  const outOfBand = target && salary !== '' && (value < target.minSalary || value > target.maxSalary);
   const conversion = a.promotionType === 'Conversion to full-time';
 
   async function promote() {
@@ -293,7 +321,7 @@ function PromoteCard({ a, onPromoted }) {
       setConfirming(false);
       onPromoted();
     } catch (err) {
-      toast.error(err); // NotEligibleForPromotionException (e.g. salary outside band)
+      toast.error(err); // e.g. NotEligibleForPromotionException
       setConfirming(false);
     } finally {
       setSaving(false);
@@ -334,17 +362,16 @@ function PromoteCard({ a, onPromoted }) {
         <div className="form-grid">
           <div className="field">
             <label htmlFor="p-salary">New monthly salary (RM)</label>
-            <input id="p-salary" name="newSalary" type="number" inputMode="numeric" step="50" className="input" value={salary}
-              onChange={(e) => setSalary(e.target.value)} disabled={!a.eligible} aria-describedby="p-band" />
+            <SalaryInput id="p-salary" name="newSalary" value={salary} min={target.minSalary} max={target.maxSalary}
+              onChange={setSalary} disabled={!a.eligible} aria-describedby="p-band" />
           </div>
           <div className="field">
             <label htmlFor="p-note">Note (optional)</label>
             <input id="p-note" name="note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={!a.eligible}
               placeholder={conversion ? 'Converted from Intern' : `${a.currentGrade?.code} to ${target.code}`} />
           </div>
-          <p id="p-band" className={`hint full ${outOfBand ? 'hint--alert' : ''}`}>
+          <p id="p-band" className="hint full">
             Allowed {target.code} band: {formatRM(target.minSalary)} to {formatRM(target.maxSalary)}
-            {outOfBand && '. This is outside the band, so the system will reject it.'}
           </p>
         </div>
 
@@ -379,14 +406,12 @@ function PromoteCard({ a, onPromoted }) {
   );
 }
 
-/* ======================================================================
-   Compare tab
-   ====================================================================== */
+// ---- Compare tab: AI ranks 2 or 3 anonymised candidates ----
 
 function CompareTab({ employees }) {
-  const toast = useToast();
   const [selected, setSelected] = useState([]);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const byId = Object.fromEntries(employees.map((e) => [e.id, e]));
 
@@ -397,10 +422,11 @@ function CompareTab({ employees }) {
   async function compare() {
     setLoading(true);
     setResult(null);
+    setError(null);
     try {
       setResult(await api.aiCompare(selected));
     } catch (err) {
-      toast.error(err);
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -435,14 +461,16 @@ function CompareTab({ employees }) {
           )}
           <div className="spacer" />
           <button type="button" className="btn btn--primary" disabled={selected.length < 2 || loading} onClick={compare}>
-            {loading ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />} Compare with AI
+            {loading && <Loader2 size={16} className="spin" aria-hidden="true" />} Compare with AI
           </button>
         </div>
       </section>
 
       {loading && <Loading rows={3} label="Comparing candidates, up to 15 seconds" />}
 
-      {!loading && !result && (
+      {!loading && <AIError error={error} />}
+
+      {!loading && !result && !error && (
         <EmptyState icon={Scale} title="No comparison yet"
           message="Add two or three candidates, then compare them to see a ranking with reasons." />
       )}
@@ -451,35 +479,27 @@ function CompareTab({ employees }) {
         <section aria-labelledby="rank-h">
           <div className="section-head"><h2 id="rank-h">Ranking</h2></div>
           <div className="stack" style={{ gap: 'var(--space-md)', paddingTop: 'var(--space-md)' }}>
-            <SourceNote source={result.source} message={result.message} detail={result.aiError} />
-            {result.source === 'ai-raw' ? <pre className="raw-text">{result.rawText}</pre> : (
-              <>
-                {result.summary && <p className="justification">{result.summary}</p>}
-                <ol className="ranking" style={{ '--cols': result.ranking.length }}>
-                  {[...result.ranking].sort((x, y) => x.rank - y.rank).map((r) => (
-                    <li key={r.employeeId} className={r.rank === 1 ? 'is-first' : ''}>
-                      <div className="rank-num">{r.rank}</div>
-                      <Who name={r.name} meta={[<DeptLabel key="dept" department={r.department} />, r.typeLabel]} />
-                      <div className="row" style={{ marginTop: 'var(--space-sm)' }}>
-                        <span className="tag mono">{r.gradeCode}</span>
-                        <span className="tag num">Readiness {r.readinessScore}</span>
-                        <span className={`tag ${r.eligible ? 'tag--active' : 'tag--off'}`}>{r.eligible ? 'Eligible' : 'Not eligible'}</span>
-                      </div>
-                      <p className="rank-reason">{r.reasoning}</p>
-                      <div className="row small" style={{ gap: 'var(--space-md)' }}>
-                        <Link to={`/employees/${r.employeeId}`}>View record</Link>
-                        <Link to={`/promotions?employee=${r.employeeId}`}>Assess {r.name.split(' ')[0]}</Link>
-                      </div>
-                      <p className="small muted" style={{ marginTop: 'var(--space-2xs)' }}>Shown to the AI as {r.candidate}</p>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
-            <details className="sent-data">
-              <summary>Data sent to the AI, anonymised</summary>
-              <pre>{result.anonymisedProfiles}</pre>
-            </details>
+            {result.summary && <p className="justification">{result.summary}</p>}
+            <ol className="ranking" style={{ '--cols': result.ranking.length }}>
+              {result.ranking.map((r) => (
+                <li key={r.employeeId} className={r.rank === 1 ? 'is-first' : ''}>
+                  <div className="rank-num">{r.rank}</div>
+                  <Who name={r.name} meta={[<DeptLabel key="dept" department={r.department} />, r.typeLabel]} />
+                  <div className="row" style={{ marginTop: 'var(--space-sm)' }}>
+                    <span className="tag mono">{r.gradeCode}</span>
+                    <span className="tag num">Readiness {r.readinessScore}</span>
+                    <span className={`tag ${r.eligible ? 'tag--active' : 'tag--off'}`}>{r.eligible ? 'Eligible' : 'Not eligible'}</span>
+                  </div>
+                  <p className="rank-reason">{r.reasoning}</p>
+                  <div className="row small" style={{ gap: 'var(--space-md)' }}>
+                    <Link to={`/employees/${r.employeeId}`}>View record</Link>
+                    <Link to={`/promotions?employee=${r.employeeId}`}>Assess {r.name.split(' ')[0]}</Link>
+                  </div>
+                  <p className="small muted" style={{ marginTop: 'var(--space-2xs)' }}>Shown to the AI as {r.candidate}</p>
+                </li>
+              ))}
+            </ol>
+            <SentData>{result.anonymisedProfiles}</SentData>
           </div>
         </section>
       )}
@@ -487,9 +507,7 @@ function CompareTab({ employees }) {
   );
 }
 
-/* ======================================================================
-   History tab
-   ====================================================================== */
+// ---- History tab: every promotion recorded ----
 
 function HistoryTab() {
   const { data, loading, error, reload } = useApi(() => api.promotions(), []);
