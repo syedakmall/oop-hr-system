@@ -1,20 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import './Charts.css';
 
-/*
- * Two small hand-built SVG charts (no chart library):
- *   <LineChart>      change over time, one or two series, crosshair + tooltip
- *   <ColumnChart>    stacked columns per month, per-column tooltip
- * Series colours were checked with the dataviz palette validator
- * (#3282B8 + #C8702A: lightness, chroma, colour-blind separation and 3:1 contrast all pass).
- */
+// Two hand-drawn SVG charts: LineChart and ColumnChart
 // eslint-disable-next-line react-refresh/only-export-components
 export const SERIES = ['#3282B8', '#C8702A'];
 
 const PAD = { top: 16, right: 16, bottom: 28, left: 36 };
 const HEIGHT = 240;
 
-/** Width of the chart's box, kept up to date as the window resizes. */
+// Width of the chart's box, kept up to date as the window resizes.
 function useWidth() {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
@@ -58,7 +52,7 @@ function Tooltip({ x, width, title, rows }) {
   );
 }
 
-/** Table view of the same numbers, so nothing is only readable by hovering. */
+// Table view of the same numbers
 function DataTable({ labels, series, format }) {
   return (
     <details className="chart-table">
@@ -82,27 +76,60 @@ function DataTable({ labels, series, format }) {
   );
 }
 
-/**
- * Line chart. series: [{ name, color, values: [number|null] }], one value per label.
- * Gaps (null) break the line. The last value of each series is labelled at the end.
- */
-export function LineChart({ labels, series, min, max, ticks, format = (v) => v, label }) {
+// Line chart. series: [{ name, color, values }]; null leaves a gap
+export function LineChart({ labels, series, min, max, ticks, format = (v) => v, label, detailLabels, describedBy }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
+  const gradientId = `fill-${useId().replace(/:/g, '')}`;
   const plotW = Math.max(0, width - PAD.left - PAD.right - 44); // 44px room for end labels
   const plotH = HEIGHT - PAD.top - PAD.bottom;
   const x = (i) => PAD.left + (labels.length <= 1 ? plotW / 2 : (i * plotW) / (labels.length - 1));
   const y = (v) => PAD.top + plotH - ((v - min) / (max - min)) * plotH;
 
-  function pathFor(values) {
-    let d = '';
-    let pen = false;
+  // Split a series at null values
+  function runsOf(values) {
+    const runs = [];
+    let run = [];
     values.forEach((v, i) => {
-      if (v == null) { pen = false; return; }
-      d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
-      pen = true;
+      if (v == null) { if (run.length) runs.push(run); run = []; return; }
+      run.push({ i, x: x(i), y: y(v) });
     });
+    if (run.length) runs.push(run);
+    return runs;
+  }
+
+  // Smooth curve through the points
+  function smooth(points) {
+    const clamp = (v) => Math.min(PAD.top + plotH, Math.max(PAD.top, v));
+    let d = `M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    for (let k = 0; k < points.length - 1; k++) {
+      const p0 = points[k - 1] || points[k];
+      const p1 = points[k];
+      const p2 = points[k + 1];
+      const p3 = points[k + 2] || p2;
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = clamp(p1.y + (p2.y - p0.y) / 6);
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = clamp(p2.y - (p3.y - p1.y) / 6);
+      d += `C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    }
     return d;
+  }
+
+  function pathFor(values) {
+    return runsOf(values).map(smooth).join('');
+  }
+
+  // The soft fill under the main line, down to the bottom of the plot.
+  function areaFor(values) {
+    const bottom = (PAD.top + plotH).toFixed(1);
+    return runsOf(values).filter((r) => r.length > 1)
+      .map((r) => `${smooth(r)}L${r[r.length - 1].x.toFixed(1)},${bottom}L${r[0].x.toFixed(1)},${bottom}Z`).join('');
+  }
+
+  // Dots only where you hover, or for a value that stands alone.
+  function showDot(values, i) {
+    return hover === i || (values[i - 1] == null && values[i + 1] == null);
   }
 
   function nearest(clientX) {
@@ -118,12 +145,14 @@ export function LineChart({ labels, series, min, max, ticks, format = (v) => v, 
   function onKey(e) {
     if (e.key === 'ArrowRight') setHover((h) => Math.min(labels.length - 1, (h ?? -1) + 1));
     else if (e.key === 'ArrowLeft') setHover((h) => Math.max(0, (h ?? labels.length) - 1));
+    else if (detailLabels && e.key === 'Home') setHover(0);
+    else if (detailLabels && e.key === 'End') setHover(labels.length - 1);
     else if (e.key === 'Escape') setHover(null);
     else return;
     e.preventDefault();
   }
 
-  // end labels: last non-null value of each series, nudged apart only if they would overlap
+  // end labels, nudged apart if they overlap
   const ends = series.map((s) => {
     let i = s.values.length - 1;
     while (i >= 0 && s.values[i] == null) i--;
@@ -133,11 +162,24 @@ export function LineChart({ labels, series, min, max, ticks, format = (v) => v, 
   return (
     <div className="chart">
       <Legend series={series} kind="line" />
-      <div className="chart-box" ref={ref} onPointerLeave={() => setHover(null)}
+      <div className="chart-box" ref={ref}
+        onPointerDown={detailLabels ? (e) => setHover(nearest(e.clientX)) : undefined}
+        onPointerLeave={(e) => { if (!detailLabels || (e.pointerType !== 'touch' && !e.currentTarget.contains(document.activeElement))) setHover(null); }}
         onPointerMove={(e) => width && setHover(nearest(e.clientX))}>
         {width > 0 && (
-          <svg width={width} height={HEIGHT} role="img" aria-label={label} tabIndex={0} onKeyDown={onKey}
+          <svg width={width} height={HEIGHT} role={detailLabels ? 'slider' : 'img'} aria-label={label} aria-describedby={describedBy}
+            aria-valuemin={detailLabels ? 1 : undefined} aria-valuemax={detailLabels ? labels.length : undefined}
+            aria-valuenow={detailLabels ? (hover ?? 0) + 1 : undefined}
+            aria-valuetext={detailLabels ? `${detailLabels[hover ?? 0]}, ${series[0].values[hover ?? 0] ?? 'No recorded score'}` : undefined}
+            onFocus={detailLabels ? () => setHover((h) => h ?? 0) : undefined} tabIndex={0} onKeyDown={onKey}
             onBlur={() => setHover(null)}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor={series[0]?.color} stopOpacity="0.18" />
+                <stop offset="100%" stopColor={series[0]?.color} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {series[0] && <path className="area" d={areaFor(series[0].values)} fill={`url(#${gradientId})`} />}
             {ticks.map((t) => (
               <g key={t}>
                 <line className="grid" x1={PAD.left} x2={PAD.left + plotW} y1={y(t)} y2={y(t)} />
@@ -151,7 +193,7 @@ export function LineChart({ labels, series, min, max, ticks, format = (v) => v, 
             ))}
             {hover != null && <line className="crosshair" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} />}
             {series.map((s) => <path key={s.name} className="line" d={pathFor(s.values)} stroke={s.color} />)}
-            {series.map((s) => s.values.map((v, i) => (v == null ? null : (
+            {series.map((s) => s.values.map((v, i) => (v == null || !showDot(s.values, i) ? null : (
               <circle key={`${s.name}${i}`} className={hover === i ? 'dot dot--on' : 'dot'} cx={x(i)} cy={y(v)} r={4} fill={s.color} />
             ))))}
             {ends.map((e, k) => e && (
@@ -162,8 +204,8 @@ export function LineChart({ labels, series, min, max, ticks, format = (v) => v, 
           </svg>
         )}
         {hover != null && width > 0 && (
-          <Tooltip x={x(hover)} width={width} title={labels[hover]}
-            rows={series.map((s) => ({ name: s.name, color: s.color, value: s.values[hover] == null ? 'None' : format(s.values[hover]) }))} />
+          <Tooltip x={x(hover)} width={width} title={detailLabels?.[hover] ?? labels[hover]}
+            rows={series.map((s) => ({ name: s.name, color: s.color, value: s.values[hover] == null ? (detailLabels ? 'No score' : 'None') : format(s.values[hover]) }))} />
         )}
       </div>
       <DataTable labels={labels} series={series} format={format} />
@@ -171,19 +213,18 @@ export function LineChart({ labels, series, min, max, ticks, format = (v) => v, 
   );
 }
 
-/** Rectangle with rounded top corners only (square at the baseline). */
+// Rectangle with rounded top corners only (square at the baseline).
 function topRounded(x, y, w, h, r) {
   const rr = Math.min(r, h, w / 2);
   return `M${x},${y + h}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + h}Z`;
 }
 
-/** Stacked columns. series: [{ name, color, values: [number] }]; the first series sits at the bottom. */
-export function ColumnChart({ labels, series, format = (v) => v, label, unit = '' }) {
+// Stacked column chart. Java sends the totals.
+export function ColumnChart({ labels, series, totals, format = (v) => v, label, unit = '' }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
   const plotW = Math.max(0, width - PAD.left - PAD.right);
   const plotH = HEIGHT - PAD.top - PAD.bottom;
-  const totals = labels.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] || 0), 0));
   const top = niceMax(Math.max(1, ...totals));
   const ticks = [0, top / 2, top];
   const band = labels.length ? plotW / labels.length : 0;
@@ -223,10 +264,10 @@ export function ColumnChart({ labels, series, format = (v) => v, label, unit = '
                     const y0 = y(base);
                     base += v;
                     const isTop = s === visible[visible.length - 1];
-                    const gap = isTop ? 0 : 2;                     // 2px surface gap between segments
+                    const gap = isTop ? 0 : 2; // 2px gap between stacked segments
                     const h = Math.max(0, y0 - y(base) - gap);
                     return isTop
-                      ? <path key={s.name} d={topRounded(cx - barW / 2, y(base), barW, h, 4)} fill={s.color} />
+                      ? <path key={s.name} d={topRounded(cx - barW / 2, y(base), barW, h, 6)} fill={s.color} />
                       : <rect key={s.name} x={cx - barW / 2} y={y(base) + gap} width={barW} height={h} fill={s.color} />;
                   })}
                   {(labels.length <= 8 || i % 2 === (labels.length - 1) % 2) && (
