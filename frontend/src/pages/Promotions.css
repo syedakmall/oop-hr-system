@@ -1,6 +1,4 @@
-/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
-/* Promotion Centre. The slip is the signature: a pharmacy-style label in Instrument Sans,
-   a dashed tear-off rule, and a double-ringed stamp (green when eligible, grey when not). */
+/* Promotion Centre: rule checklist slip and stamp */
 
 .picker { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xl); }
 .picker .select { max-width: 520px; }
@@ -23,7 +21,7 @@
   border: 2px solid currentColor; border-radius: var(--radius-input);
   box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 4px currentColor;
   color: var(--color-accent-deep); transform: rotate(-2deg);
-  font-family: var(--font-outlier);
+  font-family: var(--font-body);
 }
 .stamp--off { color: var(--color-quiet-ink); }
 .stamp-word { font-weight: 600; font-size: var(--text-md); }
@@ -53,25 +51,6 @@
 .bd-name { font-weight: 500; font-size: var(--text-sm); }
 .bd-detail { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-2xs); }
 @media (max-width: 40rem) { .readiness { flex-direction: column; align-items: flex-start; } }
-
-/* ---------- AI report ---------- */
-.ai-empty { display: flex; gap: var(--space-sm); align-items: flex-start; color: var(--color-muted); font-size: var(--text-sm); }
-.ai-empty svg { flex-shrink: 0; color: var(--color-accent); }
-.two-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
-@media (max-width: 40rem) { .two-lists { grid-template-columns: minmax(0, 1fr); } }
-.list-title { font-size: var(--text-sm); font-family: var(--font-body); font-weight: 500; letter-spacing: 0; color: var(--color-muted); margin-bottom: var(--space-xs); }
-.points { margin: 0; padding-left: var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--text-sm); }
-.points li::marker { color: var(--color-accent); }
-.justification { font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); max-width: none; }
-.raw-text { white-space: pre-wrap; font-family: var(--font-outlier); font-size: var(--text-sm); margin: 0; }
-.sent-data summary { cursor: pointer; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; min-height: 32px; display: flex; align-items: center; }
-.sent-data summary:hover { color: var(--color-ink); }
-.sent-data summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--space-2xs); }
-.sent-data pre {
-  white-space: pre-wrap; font-family: var(--font-outlier); font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-2);
-  background: var(--color-paper-2); padding: var(--space-sm); border-radius: var(--radius-input);
-  margin: var(--space-xs) 0 0; max-height: 280px; overflow: auto;
-}
 
 /* ---------- promote ---------- */
 .move { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
