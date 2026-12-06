@@ -1,0 +1,180 @@
+/* Employee portal pages */
+
+.employee-page {
+  /* portal colours, mapped to the app palette */
+  --portal-navy: var(--color-ink); --portal-ocean: var(--color-accent-deep);
+  --portal-teal: var(--color-accent); --portal-mint: var(--color-tint);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-lg);
+  max-width: 1220px;
+}
+
+/* "Employee portal / Overview" breadcrumb */
+.employee-location { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); font-size: var(--text-sm); }
+.employee-location span:first-child { color: var(--color-accent-deep); font-weight: 600; }
+
+.employee-page h1 { font-size: var(--text-3xl); }
+.employee-intro { color: var(--color-muted); margin-top: var(--space-2xs); }
+
+/* ---------- Overview: welcome box + three cards ---------- */
+.employee-bento { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--space-md); }
+
+.employee-banner {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 200px;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(24px, 3vw, 42px); border-radius: var(--radius-card);
+  color: #fff; background: linear-gradient(115deg, #2A72A6 0%, #4A95CB 65%, #7DB9E2 100%);
+}
+/* welcome banner drawing */
+.welcome-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.welcome-art::before {
+  content: ''; position: absolute; right: 11%; top: 18%; width: 34px; height: 34px;
+  border-radius: 50%; background: #fff; opacity: .7;
+}
+.welcome-art::after, .welcome-art i, .welcome-art b {
+  content: ''; position: absolute; width: 105%; height: 90%; border-radius: 50% 50% 0 0;
+  right: -42%; bottom: -63%; transform: rotate(-18deg); background: #8CC6EC; opacity: .55;
+}
+.welcome-art i { right: -28%; bottom: -66%; transform: rotate(15deg); background: var(--color-accent-deep); opacity: .45; }
+.welcome-art b { right: -55%; bottom: -53%; transform: rotate(-26deg); background: var(--color-accent-soft); opacity: .55; }
+.welcome-copy { max-width: 80%; }
+.employee-page .welcome-copy h1 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; color: #fff; text-wrap: balance; }
+.welcome-copy p { margin-top: var(--space-sm); color: rgb(255 255 255 / .88); font-weight: 500; }
+
+/* cards: the same white card as the HR employee page */
+.employee-card {
+  min-width: 0; padding: var(--space-lg); background: var(--color-surface);
+  border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card);
+}
+.employee-card h2 {
+  display: flex; align-items: center; gap: var(--space-xs);
+  font-family: var(--font-body); font-size: var(--text-lg); font-weight: 500; letter-spacing: -0.01em;
+}
+.employee-card h2 svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--color-ink-2); }
+.employee-card h2 + p, .employee-card .table-wrap { margin-top: var(--space-sm); }
+.employee-card .state { padding: var(--space-lg) 0 var(--space-xs); }
+.employee-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); }
+
+/* big numbers, like the stat rows */
+.employee-figure { margin-top: var(--space-sm); color: var(--color-ink); font-size: var(--text-3xl); line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; }
+.employee-figure small { color: var(--color-muted); font-size: var(--text-md); font-weight: 400; }
+.employee-figure + p { margin-top: var(--space-2xs); }
+
+.employee-link { display: inline-flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); font-weight: 600; color: var(--color-accent-deep); }
+.employee-link svg { transition: transform var(--dur-micro) var(--ease-out); }
+.employee-link:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+
+.employee-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md) var(--space-sm); margin: var(--space-md) 0 0; }
+.employee-facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.employee-facts dd { margin: var(--space-2xs) 0 0; font-weight: 500; }
+.employee-profile { align-content: center; }
+
+/* annual leave bar */
+.employee-leave progress {
+  display: block; width: 100%; height: 8px; margin: var(--space-md) 0 var(--space-xs);
+  border: 0; border-radius: var(--radius-pill); overflow: hidden; appearance: none; background: var(--color-tint);
+}
+.employee-leave progress::-webkit-progress-bar { background: var(--color-tint); }
+.employee-leave progress::-webkit-progress-value { background: var(--color-accent); border-radius: inherit; }
+.employee-leave progress::-moz-progress-bar { background: var(--color-accent); }
+
+/* latest review + small trend line */
+.employee-review-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.employee-spark { margin: 0; width: clamp(78px, 28%, 148px); color: var(--color-accent); }
+.employee-spark svg { width: 100%; fill: currentColor; }
+.spark-line, .spark-base { fill: none; stroke: currentColor; stroke-width: 2; }
+.spark-base { stroke: var(--color-rule); stroke-width: 1; }
+.employee-spark figcaption { font-size: var(--text-xs); color: var(--color-muted); text-align: center; }
+
+.employee-page .table td { white-space: nowrap; }
+.employee-chart .chart-help, .leave-day-note { margin-top: var(--space-sm); }
+.employee-scroll-hint { display: none; }
+
+/* ---------- My Performance ---------- */
+.employee-select { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.employee-select select { width: auto; }
+.employee-chart .chart { margin: var(--space-md) 0; }
+.employee-chart .dot--on { r: 6; stroke: var(--color-surface); stroke-width: 2; }
+.employee-chart .chart-tip { pointer-events: none; z-index: 1; max-width: min(100%, 210px); }
+
+.employee-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xl);
+  margin-top: var(--space-md); padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-input); background: var(--color-tint);
+}
+.employee-summary > div { display: grid; gap: var(--space-2xs); }
+.employee-summary span, .grade-steps span { font-size: var(--text-sm); color: var(--color-muted); }
+.employee-summary strong { font-size: var(--text-2xl); line-height: 1.2; font-weight: 500; color: var(--color-accent-deep); }
+.employee-summary small, .grade-steps small { font-size: var(--text-sm); font-weight: 400; }
+
+/* ---------- My Development ---------- */
+.employee-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: var(--space-lg); }
+.employee-stack { display: grid; gap: var(--space-lg); }
+.employee-guidance { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* grade path: dots joined by a line, the current grade highlighted */
+.grade-steps { display: flex; list-style: none; margin: var(--space-lg) 0; padding: 0; }
+.grade-steps li { flex: 1; display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: var(--space-md) var(--space-xs) 0 0; }
+.grade-steps li::before { position: absolute; content: ''; top: -5px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent-soft); }
+.grade-steps li:not(:last-child)::after { content: ''; position: absolute; inset: 0 0 auto 12px; border-top: 2px solid var(--color-accent-soft); }
+.grade-steps li:has(+ .possible-step)::after { border-top: 2px dashed var(--color-rule); }
+.grade-steps strong { font-size: var(--text-xl); font-weight: 500; }
+.grade-steps small { color: var(--color-muted); }
+.grade-steps .current-step::before { background: var(--color-accent-deep); box-shadow: 0 0 0 4px var(--color-tint-2); }
+.grade-steps .possible-step::before { background: var(--color-surface); border: 2px solid var(--color-rule); }
+
+/* promotion criteria checklist */
+.employee-criteria, .employee-milestones { padding: 0; margin: var(--space-sm) 0 0; list-style: none; }
+.employee-criteria li { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-sm); padding-block: var(--space-md); }
+.employee-criteria li + li { border-top: var(--rule-hair) solid var(--color-rule); }
+.employee-criteria li:last-child { padding-bottom: 0; }
+.employee-criteria li > svg { width: 18px; height: 18px; color: var(--color-muted); }
+.employee-criteria .met-icon { color: var(--color-success-ink); }
+.employee-criteria p, .employee-milestones p { font-size: var(--text-sm); margin-top: var(--space-2xs); }
+
+/* career milestones timeline */
+.employee-milestones { margin-left: 5px; }
+.employee-milestones li { position: relative; padding: 0 0 var(--space-md) var(--space-lg); border-left: 2px solid var(--color-tint-2); }
+.employee-milestones li:last-child { padding-bottom: 0; }
+.employee-milestones li::before { position: absolute; content: ''; top: 6px; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 70rem) { .employee-columns { grid-template-columns: 1fr; } }
+@media (max-width: 48rem) {
+  .employee-bento { grid-template-columns: minmax(0, 1fr); }
+  .employee-banner { min-height: 140px; padding: var(--space-lg); }
+  .employee-scroll-hint { display: block; margin-top: var(--space-xs); }
+  .grade-steps { flex-direction: column; }
+  .grade-steps li { padding: 0 0 var(--space-md) var(--space-lg); }
+  .grade-steps li::before { top: 5px; left: -7px; }
+  .grade-steps li:last-child { padding-bottom: 0; }
+  .grade-steps li:not(:last-child)::after { inset: 17px auto -5px -2px; border: 0; border-left: 2px solid var(--color-accent-soft); }
+  .grade-steps li:has(+ .possible-step)::after { border-left: 2px dashed var(--color-rule); }
+}
+@media (max-width: 40rem) {
+  .employee-page, .employee-stack, .employee-columns { gap: var(--space-md); }
+  .employee-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .employee-card { padding: var(--space-md); }
+  .employee-criteria li { grid-template-columns: auto 1fr; }
+  .employee-criteria .tag { grid-column: 2; justify-self: start; }
+  .employee-leave-history .table { table-layout: fixed; font-size: var(--text-sm); }
+  .employee-leave-history .table :is(th, td) { white-space: normal; overflow-wrap: anywhere; padding-inline: 3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes employee-enter { from { opacity: 0; transform: translateY(4px); } }
+  .employee-page > :not(.employee-location) { animation: employee-enter 180ms ease-out; }
+}
+
+/* stack the overview boxes on narrow pages */
+@container page (max-width: 820px) {
+  .employee-bento { grid-template-columns: minmax(0, 1fr); }
+  .employee-banner { min-height: 120px; }
+}
+@container page (max-width: 520px) {
+  .employee-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* "Your path to promotion" card */
+.employee-page .panel { box-shadow: none; }
+.employee-page .panel-head h2 { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-lg); font-weight: 500; }
+.employee-page .panel-head h2 svg { color: var(--color-ink-2); flex-shrink: 0; }
