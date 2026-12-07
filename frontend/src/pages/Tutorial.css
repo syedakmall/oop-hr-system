@@ -1,23 +1,24 @@
-/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
-/* Public tutorial: one readable column, numbered steps, the AI as the last step. */
+/* Tutorial page */
 .tutorial { min-height: 100vh; background: var(--color-paper); }
+/* plain white page */
 
 .tut-top {
   display: flex; justify-content: space-between; align-items: center;
   max-width: 760px; margin: 0 auto; padding: var(--space-lg) var(--space-md);
 }
-.tut-wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-accent-deep); }
+/* logo mark + name */
+.tut-wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); letter-spacing: -0.01em; color: var(--color-accent-deep); }
 .tut-wordmark:hover { text-decoration: none; }
 
 .tut-body { max-width: 760px; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-3xl); }
 .tut-body h1 { font-size: var(--text-3xl); text-wrap: balance; }
-.tut-lead { margin-top: var(--space-sm); color: var(--color-ink-2); max-width: 60ch; }
+.tut-lead { margin-top: var(--space-md); color: var(--color-ink-2); max-width: 60ch; }
 
-.tut-steps { list-style: none; margin: var(--space-2xl) 0 0; padding: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.tut-steps { list-style: none; margin: var(--space-lg) 0 0; padding: 0; border-top: var(--rule-hair) solid var(--color-rule); }
 .tut-steps > li { display: flex; gap: var(--space-md); padding: var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .tut-num {
   flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-accent-deep);
+  border-radius: var(--radius-pill); background: var(--color-tint); color: var(--color-accent-deep);
   font-weight: 600; font-size: var(--text-sm); font-variant-numeric: tabular-nums;
 }
 
@@ -26,3 +27,9 @@
 .tut-points li::marker { color: var(--color-accent); }
 
 .tut-cta { margin-top: var(--space-2xl); }
+
+/* "For HR" / "For employees" switch and the demo sign-in under it */
+.tut-switch { display: inline-flex; margin-top: var(--space-lg); }
+.tut-switch button { padding: 0 var(--space-lg); }
+.tut-demo { margin-top: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.tut-demo .mono { color: var(--color-ink); font-weight: 500; }

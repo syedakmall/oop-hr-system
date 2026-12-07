@@ -4,7 +4,7 @@ import { prettyErrorName } from '../utils';
 
 const ToastContext = createContext(null);
 
-/** Wraps the app and renders toast notifications (an ink band) in the bottom-right corner. */
+// Pop-up notifications in the bottom-right corner
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
@@ -23,7 +23,7 @@ export function ToastProvider({ children }) {
     () => ({
       success: (title, message) => push('success', title, message),
       info: (title, message) => push('info', title, message),
-      // Shows the backend's exception name as the title, e.g. "Insufficient leave balance"
+      // exception name becomes the title
       error: (err) => push('error', prettyErrorName(err?.errorName || 'Error'), err?.message || String(err)),
     }),
     [push],

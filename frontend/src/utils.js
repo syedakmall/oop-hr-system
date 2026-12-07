@@ -15,7 +15,7 @@ export const KPIS = [
 
 export function formatRM(value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return 'Not set';
-  return 'RM ' + Number(value).toLocaleString('en-MY', { maximumFractionDigits: 0 });
+  return 'RM ' + Number(value).toLocaleString('en-MY', { maximumFractionDigits: 2 });
 }
 
 export function formatDate(iso) {
@@ -29,45 +29,13 @@ export function initials(name = '') {
   return ((words[0]?.[0] || '') + (words[words.length - 1]?.[0] || '')).toUpperCase();
 }
 
-export function scoreClass(score) {
-  if (score === null || score === undefined) return '';
-  if (score >= 4) return 'score-high';
-  if (score >= 3.5) return 'score-mid';
-  return 'score-low';
-}
-
-/** Mon to Fri days between two ISO dates (inclusive), only for the live preview; the backend re-checks. */
-export function workingDays(startIso, endIso) {
-  if (!startIso || !endIso) return 0;
-  const start = new Date(startIso + 'T00:00:00');
-  const end = new Date(endIso + 'T00:00:00');
-  if (end < start) return 0;
-  let days = 0;
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const day = d.getDay();
-    if (day !== 0 && day !== 6) days++;
-  }
-  return days;
-}
-
-/** The most recently completed quarter, e.g. on 27 Nov 2026 -> { year: 2026, quarter: 3 }. */
-export function lastCompletedQuarter(today = new Date()) {
-  let quarter = Math.floor(today.getMonth() / 3); // current quarter minus one
-  let year = today.getFullYear();
-  if (quarter === 0) {
-    quarter = 4;
-    year -= 1;
-  }
-  return { year, quarter };
-}
-
-/** "InsufficientLeaveBalanceException" -> "Insufficient leave balance" */
+// "InsufficientLeaveBalanceException" -> "Insufficient leave balance"
 export function prettyErrorName(name = '') {
   const words = name.replace(/Exception$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
   return words.charAt(0) + words.slice(1).toLowerCase();
 }
 
-/** Props that make a table row act as a link (click, Enter or Space). */
+// Props that make a table row act as a link (click, Enter or Space).
 export function rowLink(navigate, to) {
   return {
     'data-href': to,
