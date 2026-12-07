@@ -1,37 +1,44 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, ChartLine, ClipboardCheck, LayoutDashboard, LogOut, Menu, TrendingUp, Users, X } from 'lucide-react';
+import { Suspense, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { CalendarDays, ChartLine, Info, LayoutDashboard, LogOut, Menu, Settings, TrendingUp, Users, X } from 'lucide-react';
+import Mark from './Mark';
+import { Loading } from './ui';
 import './Layout.css';
 
-const NAV = [
+// HR managers see the whole company.
+const HR_NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/employees', label: 'Employees', icon: Users },
-  { to: '/reviews', label: 'Reviews', icon: ClipboardCheck },
   { to: '/leave', label: 'Leave', icon: CalendarDays },
   { to: '/promotions', label: 'Promotion Centre', icon: TrendingUp },
-  { to: '/progress', label: 'Progress', icon: ChartLine },
+  { to: '/settings', label: 'Account Settings', icon: Settings },
 ];
 
-/** Left sidebar + page area. Every logged-in page is rendered inside <Outlet />. */
-export default function Layout() {
-  const navigate = useNavigate();
+// Employees only see their own record, in the employee portal.
+const EMPLOYEE_NAV = [
+  { to: '/employee', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/employee/performance', label: 'My Performance', icon: ChartLine },
+  { to: '/employee/development', label: 'My Development', icon: TrendingUp },
+  { to: '/employee/settings', label: 'Account Settings', icon: Settings },
+];
+
+// Sidebar plus the current page (<Outlet />)
+export default function Layout({ username, onLogout, employee = false }) {
   const location = useLocation();
-  const username = sessionStorage.getItem('hr_user') || 'admin';
+  const toggle = useRef(null);
+  const nav = employee ? EMPLOYEE_NAV : HR_NAV;
   const [menuFor, setMenuFor] = useState(null); // the path the phone menu was opened on
   const menuOpen = menuFor === location.pathname; // navigating closes it
 
-  function logout() {
-    sessionStorage.removeItem('hr_logged_in');
-    sessionStorage.removeItem('hr_user');
-    navigate('/login', { replace: true });
-  }
-
   return (
     <div className="shell">
-      <aside className={`sidebar ${menuOpen ? 'is-open' : ''}`}>
+      <aside className={`sidebar ${menuOpen ? 'is-open' : ''}`}
+        onKeyDown={(e) => { if (e.key === 'Escape' && menuOpen) { setMenuFor(null); toggle.current?.focus(); } }}>
         <div className="sidebar-top">
-          <NavLink to="/" className="wordmark" aria-label="OOP HR, dashboard">OOP HR</NavLink>
-          <button type="button" className="icon-btn menu-btn" aria-expanded={menuOpen} aria-controls="main-nav"
+          <NavLink to={nav[0].to} className="wordmark" aria-label={employee ? 'OOP HR, employee overview' : 'OOP HR, dashboard'}>
+            <Mark /> OOP HR
+          </NavLink>
+          <button ref={toggle} type="button" className="icon-btn menu-btn" aria-expanded={menuOpen} aria-controls="main-nav"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuFor(menuOpen ? null : location.pathname)}>
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -39,7 +46,7 @@ export default function Layout() {
         </div>
 
         <nav className="nav" id="main-nav" aria-label="Main">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className="nav-link">
               <Icon size={18} aria-hidden="true" />
               <span>{label}</span>
@@ -48,18 +55,23 @@ export default function Layout() {
         </nav>
 
         <div className="sidebar-foot">
-          <div>
-            <div className="user-name">{username}</div>
-            <div className="user-role">HR Manager</div>
-          </div>
-          <button type="button" className="btn btn--quiet btn--sm" onClick={logout}>
-            <LogOut size={16} aria-hidden="true" /> Log out
+          <p className="signed-in" title={username}>
+            {username} <span>· {employee ? 'Employee' : 'HR Manager'}</span>
+          </p>
+          <NavLink to="/tutorial" className="nav-link">
+            <Info size={18} aria-hidden="true" /> <span>Help & information</span>
+          </NavLink>
+          <button type="button" className="nav-link" onClick={onLogout}>
+            <LogOut size={18} aria-hidden="true" /> <span>Log out</span>
           </button>
         </div>
       </aside>
 
       <main className="main" id="content">
-        <Outlet />
+        {/* the sidebar stays put while the next page downloads */}
+        <Suspense fallback={<div className="page"><Loading label="Loading page" /></div>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

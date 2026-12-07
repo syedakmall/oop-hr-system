@@ -2,14 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleAlert, Inbox, X } from 'lucide-react';
 import { initials } from '../utils';
 
-/**
- * Loads data from the API and tracks loading / error state.
- *   const { data, loading, error, reload } = useApi(() => api.employees(), []);
- */
+// Loads data from the API and tracks loading and errors
 // eslint-disable-next-line react-refresh/only-export-components
 export function useApi(loader, deps) {
   const depsKey = JSON.stringify(deps);
-  const [version, setVersion] = useState(0);            // bumped by reload()
+  const [version, setVersion] = useState(0); // reload() adds one to fetch again
   const [result, setResult] = useState({ key: null, depsKey: null, data: null, error: null });
   const key = `${depsKey}#${version}`;
 
@@ -25,12 +22,12 @@ export function useApi(loader, deps) {
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const loading = result.key !== key;
-  // Keep showing the old data while reloading, but never data that belongs to other deps
+  // keep old data on screen while reloading
   const data = result.depsKey === depsKey ? result.data : null;
   return { data, error: loading ? null : result.error, loading, reload };
 }
 
-/** Loading state: skeleton rows in the shape of the table or list that is coming. */
+// Grey placeholder rows shown while a list loads.
 export function Loading({ rows = 5, label = 'Loading' }) {
   return (
     <div className="skel-rows" aria-busy="true" aria-live="polite">
@@ -68,7 +65,7 @@ export function ErrorState({ error, onRetry }) {
   );
 }
 
-/** A person: initials, name, and up to two quiet facts beneath (no joining dots). */
+// A person: initials, name, and up to two small facts under the name.
 export function Who({ name, meta = [], large }) {
   return (
     <div className="who">
@@ -83,19 +80,19 @@ export function Who({ name, meta = [], large }) {
 
 const TYPE_CLASS = { Intern: 'tag--intern', Contract: 'tag--contract', 'Full-time': 'tag--fulltime' };
 
-/** Employee type: intern light blue, contract medium blue, full-time dark blue. */
+// Employee type tag, coloured by type.
 export function TypeTag({ employee }) {
   return <span className={`tag ${TYPE_CLASS[employee.typeLabel] || ''}`}>{employee.typeLabel}</span>;
 }
 
-/** CSS class for a department's colour, e.g. "dept--finance" ("" for an unknown department). */
+// CSS class for a department colour, e.g. "dept--finance"
 // eslint-disable-next-line react-refresh/only-export-components
 export function deptClass(department = '') {
   const key = department.toLowerCase();
   return ['engineering', 'finance', 'marketing', 'operations'].includes(key) ? `dept--${key}` : '';
 }
 
-/** Department name with its colour: a dot plus the name in a darker shade of that colour. */
+// Department name with a coloured dot.
 export function DeptLabel({ department }) {
   return <span className={`dept ${deptClass(department)}`}>{department}</span>;
 }
@@ -108,13 +105,13 @@ export function LeaveTag({ type }) {
   return <span className="tag">{type}</span>;
 }
 
-/** Review score: mint when it meets the 3.5 promotion bar, quiet grey below it. */
-export function ScorePill({ score }) {
+// Review score, highlighted when Java says it meets the promotion bar
+export function ScorePill({ score, meets }) {
   if (score === null || score === undefined) return <span className="muted small">Not reviewed</span>;
-  return <span className={`score ${score >= 3.5 ? 'score--meets' : ''}`}>{Number(score).toFixed(2)}</span>;
+  return <span className={`score ${meets ? 'score--meets' : ''}`}>{Number(score).toFixed(2)}</span>;
 }
 
-/** Circular 0–100 readiness figure drawn with SVG, always in the one green. */
+// Readiness score from 0 to 100, drawn as a ring with SVG.
 export function ScoreRing({ value, size = 136 }) {
   const stroke = 10;
   const r = (size - stroke) / 2;

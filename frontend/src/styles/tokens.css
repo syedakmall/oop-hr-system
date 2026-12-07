@@ -1,4 +1,3 @@
-/* Hallmark · theme: Dose · shape: app screen · redesign: full · the full stamp is in src/index.css */
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -7,14 +6,13 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   --color-paper: #F4F8FB; --color-paper-2: #E8F3FB; --color-paper-3: #DCEDF9;
   --color-ink: #1B262C; --color-ink-2: #2E3E47; --color-muted: #56656E;
   --color-rule: #D3E1EA;
   --color-accent: #3282B8; --color-accent-deep: #0F4C75; --color-accent-soft: #BBE1FA; --color-accent-ink: #FFFFFF;
   --color-focus: #0F4C75;
-  /* departments: dot/bar colour (checked with the dataviz palette validator, all pairs) and a darker text shade (AA) */
+  /* departments: a dot/bar colour and a darker shade for text */
   --dept-engineering: #6250D6; --dept-engineering-ink: #4B3BB0;
   --dept-finance: #0E9A6A; --dept-finance-ink: #0B7350;
   --dept-marketing: #E0662F; --dept-marketing-ink: #A9471B;
@@ -24,18 +22,14 @@
   --type-contract-bg: #2B74A6; --type-contract-ink: #FFFFFF;
   --type-fulltime-bg: #0F4C75; --type-fulltime-ink: #FFFFFF;
   --color-success-soft: #E3F2E8; --color-success-ink: #2C6E44;
-  --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
-  --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
-  --light: #FAFCFE; --glint: #FFFFFF;
   --font-display: "Schibsted Grotesk", ui-sans-serif, sans-serif; --font-body: "Instrument Sans", ui-sans-serif, sans-serif;
-  --font-outlier: var(--font-body);
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px #1B262C14, 0 24px 48px -24px #1B262C40;
   --shadow-lift: 0 1px 1px #1B262C1A, 8px 18px 28px -14px #1B262C38, 18px 40px 60px -30px #1B262C30;
   --tracking-display: -0.03em; --display-weight: 700;
 }
 
-/* App additions. Palette supplied by the user: #1B262C ink, #0F4C75 deep blue, #3282B8 blue, #BBE1FA light blue */
+/* Extra surfaces used by the app */
 :root {
   --color-surface: #FFFFFF;
   --color-quiet: #EDF1F4;
@@ -54,4 +48,37 @@
   --color-blue-grey: #C5D6E2;
   --color-field: #7C8E9A;
   --shadow-key: 0 1px 2px #1B262C1F, 0 0 0 1px #1B262C0A;
+}
+
+/* Final look: these override some values above */
+:root {
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 600; --tracking-display: -0.01em;
+
+  --color-canvas: #E6E6E9;                 /* backdrop around the app window */
+  --color-paper: #FFFFFF;                  /* the app window itself */
+  --color-paper-2: #F5F5F7;                /* icon circles, chips, hover */
+  --color-paper-3: #ECEDF0;                /* tracks, pressed states */
+  --color-surface: #FFFFFF;
+  --color-ink: #1B262C; --color-ink-2: #34444E; --color-muted: #66757F;
+  /* soft tints of #BBE1FA for fills (icon circles, AI bubbles, notes) */
+  --color-tint: #E8F4FD; --color-tint-2: #D6EBFB;
+  --color-rule: #EDEDF0;
+  --color-field: #DCDDE2;
+  --color-quiet: #F2F3F5; --color-quiet-ink: #4D4F57;
+  --color-skeleton: #EEEFF2;
+
+  --radius-card: 20px; --radius-input: 12px; --radius-tag: 999px;
+  --shadow-panel: none;
+  --control: 44px; --control-sm: 36px;
+  --sidebar: 248px;
+
+  --color-side: #FFFFFF; --color-side-ink: #1B262C; --color-side-muted: #66757F;
+  --color-side-hover: #F5F5F7; --color-side-active: transparent; --color-side-rule: #EDEDF0; --color-side-focus: #0F4C75;
+
+  /* types: light -> medium -> dark blue, as soft pills */
+  --type-intern-bg: #E1F0FB; --type-intern-ink: #0F4C75;
+  --type-contract-bg: #BBE1FA; --type-contract-ink: #0F4C75;
+  --type-fulltime-bg: #0F4C75; --type-fulltime-ink: #FFFFFF;
 }
