@@ -22,9 +22,9 @@
   position: relative; isolation: isolate; overflow: hidden; min-height: 200px;
   display: flex; flex-direction: column; justify-content: center;
   padding: clamp(24px, 3vw, 42px); border-radius: var(--radius-card);
-  color: #fff; background: linear-gradient(115deg, #2A72A6 0%, #4A95CB 65%, #7DB9E2 100%);
+  color: #fff; background: var(--banner);
 }
-/* welcome banner drawing */
+/* welcome banner drawing: fixed brand colours, the same in light and dark */
 .welcome-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .welcome-art::before {
   content: ''; position: absolute; right: 11%; top: 18%; width: 34px; height: 34px;
@@ -34,8 +34,8 @@
   content: ''; position: absolute; width: 105%; height: 90%; border-radius: 50% 50% 0 0;
   right: -42%; bottom: -63%; transform: rotate(-18deg); background: #8CC6EC; opacity: .55;
 }
-.welcome-art i { right: -28%; bottom: -66%; transform: rotate(15deg); background: var(--color-accent-deep); opacity: .45; }
-.welcome-art b { right: -55%; bottom: -53%; transform: rotate(-26deg); background: var(--color-accent-soft); opacity: .55; }
+.welcome-art i { right: -28%; bottom: -66%; transform: rotate(15deg); background: #0F4C75; opacity: .45; }
+.welcome-art b { right: -55%; bottom: -53%; transform: rotate(-26deg); background: #BBE1FA; opacity: .55; }
 .welcome-copy { max-width: 80%; }
 .employee-page .welcome-copy h1 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; color: #fff; text-wrap: balance; }
 .welcome-copy p { margin-top: var(--space-sm); color: rgb(255 255 255 / .88); font-weight: 500; }

@@ -1,6 +1,7 @@
 import { Suspense, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CalendarDays, ChartLine, Info, LayoutDashboard, LogOut, Menu, Settings, TrendingUp, Users, X } from 'lucide-react';
+import DisplayControls from './DisplayControls';
 import Mark from './Mark';
 import { Loading } from './ui';
 import './Layout.css';
@@ -55,6 +56,7 @@ export default function Layout({ username, onLogout, employee = false }) {
         </nav>
 
         <div className="sidebar-foot">
+          <DisplayControls />
           <p className="signed-in" title={username}>
             {username} <span>· {employee ? 'Employee' : 'HR Manager'}</span>
           </p>

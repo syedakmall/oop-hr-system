@@ -56,7 +56,7 @@
   --font-body: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --display-weight: 600; --tracking-display: -0.01em;
 
-  --color-canvas: #E6E6E9;                 /* backdrop around the app window */
+  --color-canvas: #F4F6F8;                 /* backdrop behind the sign-in card */
   --color-paper: #FFFFFF;                  /* the app window itself */
   --color-paper-2: #F5F5F7;                /* icon circles, chips, hover */
   --color-paper-3: #ECEDF0;                /* tracks, pressed states */
@@ -72,7 +72,7 @@
   --radius-card: 20px; --radius-input: 12px; --radius-tag: 999px;
   --shadow-panel: none;
   --control: 44px; --control-sm: 36px;
-  --sidebar: 248px;
+  --sidebar: 15.5rem;                      /* 248px at normal text size, grows with larger text */
 
   --color-side: #FFFFFF; --color-side-ink: #1B262C; --color-side-muted: #66757F;
   --color-side-hover: #F5F5F7; --color-side-active: transparent; --color-side-rule: #EDEDF0; --color-side-focus: #0F4C75;
@@ -81,4 +81,50 @@
   --type-intern-bg: #E1F0FB; --type-intern-ink: #0F4C75;
   --type-contract-bg: #BBE1FA; --type-contract-ink: #0F4C75;
   --type-fulltime-bg: #0F4C75; --type-fulltime-ink: #FFFFFF;
+
+  /* filled accent (primary buttons, chat bubbles): text on it is --color-on-accent */
+  --color-accent-fill: #0F4C75; --color-accent-fill-hover: #11466A; --color-on-accent: #FFFFFF;
+  /* status dots on Active / Inactive tags */
+  --color-dot-on: #3DBE8B; --color-dot-off: #B9BBC3;
+  --shadow-raised: 0 1px 2px #1B262C0A, 0 12px 32px -16px #1B262C1F;
+  --banner: linear-gradient(115deg, #2A72A6 0%, #4A95CB 65%, #7DB9E2 100%);
+}
+
+/* Dark theme: set by data-theme="dark" on <html> (see src/display.js) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #0B1014;
+  --color-paper: #0F161A; --color-paper-2: #1B262C; --color-paper-3: #243239;
+  --color-surface: #151E23;
+  --color-ink: #E6EDF2; --color-ink-2: #C3CFD7; --color-muted: #8C9BA5;
+  --color-tint: #13283A; --color-tint-2: #183349;
+  --color-rule: #232E35;
+  --color-field: #34434C;
+  --color-quiet: #1B262C; --color-quiet-ink: #B3C0C8;
+  --color-skeleton: #1F2A30;
+  --color-scrim: #000000A6;
+
+  --color-accent: #5AA6DA; --color-accent-deep: #8CC8F0; --color-accent-soft: #173A55;
+  --color-focus: #8CC8F0;
+  --color-accent-fill: #2B74A6; --color-accent-fill-hover: #24679A;
+  --color-error: oklch(72% 0.16 27); --color-success: oklch(72% 0.13 150);
+  --color-success-soft: #173326; --color-success-ink: #6FCF97;
+  --color-dot-off: #56656E;
+
+  --dept-engineering-ink: #A99DF2; --dept-finance-ink: #4FD0A0;
+  --dept-marketing-ink: #F29A6E; --dept-operations-ink: #E57AB0;
+
+  /* types: subtle -> medium -> bright, so full-time still stands out most */
+  --type-intern-bg: #1A3448; --type-intern-ink: #BBE1FA;
+  --type-contract-bg: #2B74A6; --type-contract-ink: #FFFFFF;
+  --type-fulltime-bg: #BBE1FA; --type-fulltime-ink: #0F4C75;
+
+  --color-side: #0F161A; --color-side-ink: #E6EDF2; --color-side-muted: #8C9BA5;
+  --color-side-hover: #1B262C; --color-side-rule: #232E35; --color-side-focus: #8CC8F0;
+
+  --shadow-key: 0 1px 2px #00000080, 0 0 0 1px #FFFFFF14;
+  --shadow-lift: 0 1px 1px #00000066, 0 20px 40px -20px #000000CC;
+  --shadow-raised: 0 12px 32px -16px #00000099;
+  --banner: linear-gradient(115deg, #1F5F8E 0%, #3A84BA 65%, #6AA9D6 100%);
 }

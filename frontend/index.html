@@ -9,6 +9,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" />
     <title>OOP HR</title>
+    <script>
+      // Apply the saved theme and text size before the page draws, so it never flashes (see src/display.js)
+      (function () {
+        var root = document.documentElement, theme = null, size = null;
+        try { theme = localStorage.getItem('hr-theme'); size = localStorage.getItem('hr-text-size'); } catch (e) { /* storage blocked */ }
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        root.dataset.theme = theme;
+        if (size === '90' || size === '110' || size === '120') root.style.fontSize = size + '%';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

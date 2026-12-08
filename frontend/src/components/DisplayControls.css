@@ -1,0 +1,7 @@
+/* Theme switch on the left, text size on the right, in two grey pills */
+.display { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: 0 var(--space-xs); margin-bottom: var(--space-sm); }
+.display > .icon-btn, .display-size { background: var(--color-paper-2); }
+.display-size { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); border-radius: var(--radius-pill); }
+.display-size .icon-btn { width: 32px; height: 32px; }
+.display .icon-btn:hover:not(:disabled) { background: var(--color-paper-3); color: var(--color-ink); }
+.display-value { min-width: 4.5ch; text-align: center; font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-ink-2); }

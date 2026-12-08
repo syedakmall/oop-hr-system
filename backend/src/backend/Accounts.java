@@ -21,6 +21,7 @@ public class Accounts {
     private static final int MAX_FAILURES = 5;
     private static final String CODE_LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I mix-ups
     private static final String HASH_PREFIX = "v1$pbkdf2-sha256$600000$";
+    private static final String OLD_PREFIX = "old-sha256$"; // logins carried over from accounts.txt
     private static final SecureRandom RANDOM = new SecureRandom();
 
     // Who is signed in: the admin username or an employee ID, and their role.
@@ -95,12 +96,28 @@ public class Accounts {
                 throw new IOException("Invalid employee credential record.");
             }
         }
+        loadOldAccounts();
 
         // demo employee sign-in e013 / user013 (fresh install only)
         if (freshInstall && findAccount("E013") == null && Data.findEmployee("E013") != null) {
             addAccount(new Account("E013", hash("user013"), 0, 0));
             Data.writeFile("employee-accounts.txt", accountLines(), accountCount);
         }
+    }
+
+    // Older data folders kept logins in accounts.txt as "id,username,salt,sha256(salt+password)".
+    // Copy them into employee-accounts.txt once; each is upgraded to PBKDF2 at its next sign-in.
+    private static void loadOldAccounts() throws IOException {
+        if (accountCount > 0) return;
+        String[] old = Data.readLines("accounts.txt");
+        for (String line : old) {
+            String[] f = line.split(",", -1);
+            if (f.length != 4 || !f[2].matches("[0-9a-f]{32}") || !f[3].matches("[0-9a-f]{64}")) {
+                throw new IOException("Invalid record in the old accounts.txt.");
+            }
+            addAccount(new Account(f[0].trim(), OLD_PREFIX + f[2] + "$" + f[3], 0, 0));
+        }
+        if (old.length > 0) Data.writeFile("employee-accounts.txt", accountLines(), accountCount);
     }
 
     // ---- signing in and sessions ----
@@ -118,6 +135,10 @@ public class Accounts {
             Employee e = Data.findEmployee(name);
             Account account = e == null ? null : findAccount(e.getId());
             if (e != null && e.isActive() && account != null && account.active() && matches(password, account.hash)) {
+                if (account.hash.startsWith(OLD_PREFIX)) { // upgrade an old-format hash to PBKDF2
+                    account.hash = hash(password);
+                    saveAccounts();
+                }
                 return new Who(e.getId(), EMPLOYEE);
             }
         }
@@ -363,11 +384,25 @@ public class Accounts {
     }
 
     static boolean matches(String password, String stored) {
+        if (password != null && stored != null && stored.startsWith(OLD_PREFIX)) return oldMatches(password, stored);
         if (password == null || stored == null || !stored.startsWith(HASH_PREFIX)) return false;
         String[] parts = stored.substring(HASH_PREFIX.length()).split("\\$", -1);
         if (parts.length != 2 || !parts[0].matches("[0-9a-f]{32}") || !parts[1].matches("[0-9a-f]{64}")) return false;
         byte[] salt = fromHex(parts[0]);
         return MessageDigest.isEqual(fromHex(parts[1]), derive(password, salt));
+    }
+
+    // The old format: SHA-256 of the salt text followed by the password
+    private static boolean oldMatches(String password, String stored) {
+        String[] parts = stored.substring(OLD_PREFIX.length()).split("\\$", -1);
+        if (parts.length != 2) return false;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest((parts[0] + password).getBytes(StandardCharsets.UTF_8));
+            return MessageDigest.isEqual(fromHex(parts[1]), digest);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Password hashing is unavailable.", e);
+        }
     }
 
     // Bytes as hex text, e.g. {10, 255} -> "0aff"

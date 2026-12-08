@@ -24,12 +24,12 @@
 .chart-tip {
   position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; z-index: 2;
   width: max-content; max-width: 280px; padding: var(--space-sm) var(--space-md);
-  background: var(--color-ink); color: #FFFFFF; border-radius: 14px; font-size: var(--text-sm);
+  background: var(--color-ink); color: var(--color-paper); border-radius: 14px; font-size: var(--text-sm);
 }
-.chart-tip-title { color: #FFFFFF; font-weight: 500; margin-bottom: var(--space-xs); }
+.chart-tip-title { color: var(--color-paper); font-weight: 500; margin-bottom: var(--space-xs); }
 .chart-tip-row { display: flex; align-items: center; gap: var(--space-sm); white-space: nowrap; line-height: 1.8; }
-.chart-tip-row strong { order: 3; margin-left: auto; padding-left: var(--space-md); color: #FFFFFF; font-weight: 500; font-variant-numeric: tabular-nums; }
-.chart-tip-row span:last-child { color: #B9BBC3; }
+.chart-tip-row strong { order: 3; margin-left: auto; padding-left: var(--space-md); color: var(--color-paper); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chart-tip-row span:last-child { color: color-mix(in srgb, var(--color-paper) 68%, var(--color-ink)); }
 .tip-key { width: 2px; height: 16px; border-radius: 2px; flex-shrink: 0; }
 
 .chart-table summary { cursor: pointer; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; min-height: 32px; display: flex; align-items: center; }
