@@ -14,7 +14,7 @@
       (function () {
         var root = document.documentElement, theme = null, size = null;
         try { theme = localStorage.getItem('hr-theme'); size = localStorage.getItem('hr-text-size'); } catch (e) { /* storage blocked */ }
-        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (theme !== 'dark') theme = 'light'; // light by default, even if the computer is in dark mode
         root.dataset.theme = theme;
         if (size === '90' || size === '110' || size === '120') root.style.fontSize = size + '%';
       })();
