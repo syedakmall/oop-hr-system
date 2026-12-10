@@ -1,4 +1,4 @@
-# Copy this file to config.txt and fill in your key (config.txt is git-ignored).
+# Put your ILMU API key here. Do not commit a real key.
 # Get a key at https://console.ilmu.ai
 ILMU_API_KEY=your-ilmu-api-key-here
 # Optional: defaults to ilmu-glm-5.3-flash (ilmu-mini-v3.3 is faster)

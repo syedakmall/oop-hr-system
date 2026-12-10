@@ -1,6 +1,6 @@
 # ---- Secrets ----
-# ILMU API key lives here; copy backend/config.example.txt to create it
-backend/config.txt
+# Local copy of config.txt with a real key (never commit a real key)
+backend/config.local.txt
 .env
 .env.*
 !.env.example

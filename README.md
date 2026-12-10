@@ -75,18 +75,19 @@ Change these passwords in **Account Settings**. Other employees get an activatio
 
 ### 5. Connect the AI
 
-The AI features need an ILMU API key. Copy the example file and put your key in it:
-
-```sh
-cd backend
-cp config.example.txt config.txt
-```
+The AI features need an ILMU API key. Open `backend/config.txt` and replace the placeholder with your key:
 
 ```text
 ILMU_API_KEY=your-key-here
 ```
 
-`config.txt` is ignored by Git, so your key never goes to GitHub. Without a key, the AI panels show "AI is not connected" and the rest of the app works normally.
+`config.txt` is in Git with a placeholder only. **Do not commit your real key.** To stop Git from picking up your change, run this once:
+
+```sh
+git update-index --skip-worktree backend/config.txt
+```
+
+Without a key, the AI panels show "AI is not connected" and the rest of the app works normally.
 
 ## Run the test
 
